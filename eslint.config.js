@@ -5,7 +5,6 @@ const pluginJest = require("eslint-plugin-jest");
 
 module.exports = defineConfig([
   {
-    // update this to match your test files
     files: ['**/*.spec.js', '**/*.test.js'],
     plugins: { jest: pluginJest },
     languageOptions: {

@@ -20,9 +20,8 @@ let saveData = null;
 let saveTaskId = null;
 
 beforeAll(async () => {
-  // clear database
-  await prisma.task.deleteMany(); // delete all tasks
-  await prisma.user.deleteMany(); // delete all users
+  await prisma.task.deleteMany();
+  await prisma.user.deleteMany();
   user1 = await prisma.user.create({data: { name: "Bob",
     email: "bob@sample.com", hashedPassword: "nonsense"}});
   user2 = await prisma.user.create({data: { name: "Alice",

@@ -8,9 +8,8 @@ let csrfToken;
 const { app, server } = require("../app");
 
 beforeAll(async () => {
-  // clear database
-  await prisma.task.deleteMany(); // delete all tasks
-  await prisma.user.deleteMany(); // delete all users
+  await prisma.task.deleteMany();
+  await prisma.user.deleteMany();
   agent = request.agent(app);
 });
 
@@ -20,7 +19,7 @@ afterAll(async () => {
 });
 
 describe("register a user ", () => {
-  let saveRes = null; // we'll declare this out here, so that we can reference it in several tests
+  let saveRes = null;
 
   it("46. it creates the user entry", async () => {
     const newUser = {
