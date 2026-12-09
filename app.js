@@ -22,8 +22,8 @@ const jwtMiddleware = require("./middleware/jwtMiddleware");
 
 app.use(
   rateLimiter({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // limit each IP to 100 requests per windowMs
+    windowMs: 15 * 60 * 1000,
+    max: 100,
   }),
 );
 
@@ -94,7 +94,6 @@ async function shutdown(code = 0) {
     });
     console.log("HTTP server closed.");
 
-    // Close all PostgreSQL connections after the HTTP server has stopped.
     await prisma.$disconnect();
     console.log("Prisma disconnected");
   } catch (err) {
