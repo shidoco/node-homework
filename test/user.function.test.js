@@ -1,4 +1,6 @@
 require("dotenv").config();
+process.env.RECAPTCHA_BYPASS ||= "jest-only-recaptcha-bypass";
+const recaptchaTestSecret = process.env.RECAPTCHA_BYPASS;
 const request = require("supertest");
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 const prisma = require("../db/prisma");
@@ -27,7 +29,10 @@ describe("register a user ", () => {
       email: "jdeere@example.com",
       password: "Pa$$word20",
     };
-    saveRes = await agent.post("/api/users/register").send(newUser);
+    saveRes = await agent
+      .post("/api/users/register")
+      .set("X-Recaptcha-Test", recaptchaTestSecret)
+      .send(newUser);
     expect(saveRes.status).toBe(201);
   });
 
@@ -67,9 +72,20 @@ it("52. You are really logged out: /api/tasks now returns a 401.", async () => {
 });
 
 it("Registration rejects invalid user data.", async () => {
-  saveRes = await agent.post("/api/users/register").send({
-    name: "John Deere",
-    email: "jdeere@example.com",
-  });
+  saveRes = await agent
+    .post("/api/users/register")
+    .set("X-Recaptcha-Test", recaptchaTestSecret)
+    .send({
+      name: "John Deere",
+      email: "jdeere@example.com",
+    });
   expect(saveRes.status).toBe(400);
+});
+
+it("Registration rejects requests without a valid reCAPTCHA token or test bypass.", async () => {
+  saveRes = await agent.post("/api/users/register").send({});
+  expect(saveRes.status).toBe(400);
+  expect(saveRes.body.message).toBe(
+    "Bot verification failed. Please complete the reCAPTCHA.",
+  );
 });
