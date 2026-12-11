@@ -270,7 +270,18 @@ async function restoreTask(req, res, next) {
   }
 }
 
-
+async function emptyTrash(req, res, next) {
+  try {
+    const result = await prisma.task.deleteMany({
+      where: { userId: req.user.id, isTrash: true },
+    });
+    res.status(200).json({message: "Trash emptied.",
+      tasksDeleted: result.count,
+    })
+  } catch (err) {
+    return next(err);
+  }
+}
 
 module.exports = {
   create,
@@ -281,4 +292,5 @@ module.exports = {
   deleteTask,
   deleteTaskPerm,
   restoreTask,
+  emptyTrash
 };

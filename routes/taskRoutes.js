@@ -10,5 +10,6 @@ router.patch("/:id", taskController.update);
 router.patch("/:id/trash", taskController.deleteTask);
 router.patch("/:id/restore", taskController.restoreTask);
 router.delete("/:id/permanent", taskController.deleteTaskPerm);
+router.delete("/emptytrash", taskController.emptyTrash);
 
 module.exports = router;
