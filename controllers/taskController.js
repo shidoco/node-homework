@@ -237,7 +237,7 @@ async function deleteTaskPerm(req, res, next) {
       where: { id: taskId, userId: req.user.id, isTrash: true },
       select: { id: true, title: true, isCompleted: true, isTrash: true},
     });
-    return res.status(200).json(task);
+    return res.status(200).json({message: "Task permanently deleted."},task);
   } catch (err) {
     if (err.code === "P2025") {
       return res.status(404).json({ message: "The task was not found." });
