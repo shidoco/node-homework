@@ -82,7 +82,9 @@ async function bulkCreate(req, res, next) {
 async function index(req, res) {
   const whereClause = { userId: req.user.id };
 
-  if (req.query.includeTrash !== "true") {
+  if (req.query.trashOnly === "true") {
+    whereClause.isTrash = true;
+  } else if (req.query.includeTrash !== "true") {
     whereClause.isTrash = false;
   }
 
