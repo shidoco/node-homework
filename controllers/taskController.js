@@ -82,6 +82,10 @@ async function bulkCreate(req, res, next) {
 async function index(req, res) {
   const whereClause = { userId: req.user.id };
 
+  if (req.query.includeTrash !== "true") {
+    whereClause.isTrash = false;
+  }
+
   if (req.query.find) {
     whereClause.title = {
       contains: req.query.find,
@@ -104,6 +108,7 @@ async function index(req, res) {
       isCompleted: true,
       priority: true,
       createdAt: true,
+      isTrash: true,
       User: {
         select: { name: true, email: true }
       }
@@ -143,11 +148,13 @@ async function show(req, res) {
     where: {
       id: taskId,
       userId: req.user.id,
+      isTrash: false,
     },
     select: {
       id: true,
       title: true,
       isCompleted: true,
+      isTrash: true,
       User: { select: { name: true, email: true } },
     },
   });
@@ -203,11 +210,11 @@ async function deleteTask(req, res, next) {
   }
 
   try {
-    const task = await prisma.task.delete({
-      where: { id: taskId, userId: req.user.id },
-      select: { id: true, title: true, isCompleted: true },
+    const task = await prisma.task.update({
+      where: { id: taskId, userId: req.user.id, isTrash: false },
+      data: { isTrash: true },
+      select: { id: true, title: true, isCompleted: true, isTrash: true},
     });
-
     return res.status(200).json(task);
   } catch (err) {
     if (err.code === "P2025") {
@@ -218,6 +225,64 @@ async function deleteTask(req, res, next) {
   }
 }
 
+async function deleteTaskPerm(req, res, next) {
+  const taskId = parseInt(req.params?.id, 10);
+
+  if (!Number.isInteger(taskId) || taskId <= 0) {
+    return res.status(400).json({ message: "Invalid task id" });
+  }
+
+  try {
+    const task = await prisma.task.delete({
+      where: { id: taskId, userId: req.user.id, isTrash: true },
+      select: { id: true, title: true, isCompleted: true, isTrash: true},
+    });
+    return res.status(200).json({message: "Task permanently deleted."},task);
+  } catch (err) {
+    if (err.code === "P2025") {
+      return res.status(404).json({ message: "The task was not found." });
+    } else {
+      return next(err);
+    }
+  }
+}
+
+async function restoreTask(req, res, next) {
+  const taskId = parseInt(req.params?.id, 10);
+
+  if (!Number.isInteger(taskId) || taskId <= 0) {
+    return res.status(400).json({ message: "Invalid task id" });
+  }
+
+  try {
+    const task = await prisma.task.update({
+      where: { id: taskId, userId: req.user.id, isTrash: true },
+      data: { isTrash: false },
+      select: { id: true, title: true, isCompleted: true, isTrash: true},
+    });
+    return res.status(200).json(task);
+  } catch (err) {
+    if (err.code === "P2025") {
+      return res.status(404).json({ message: "The task was not found." });
+    } else {
+      return next(err);
+    }
+  }
+}
+
+async function emptyTrash(req, res, next) {
+  try {
+    const result = await prisma.task.deleteMany({
+      where: { userId: req.user.id, isTrash: true },
+    });
+    res.status(200).json({message: "Trash emptied.",
+      tasksDeleted: result.count,
+    })
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   create,
   bulkCreate,
@@ -225,4 +290,7 @@ module.exports = {
   show,
   update,
   deleteTask,
+  deleteTaskPerm,
+  restoreTask,
+  emptyTrash
 };
