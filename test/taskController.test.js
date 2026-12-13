@@ -9,6 +9,7 @@ const {
   create,
   update,
   deleteTask,
+  restoreTask,
 } = require("../controllers/taskController");
 const waitForRouteHandlerCompletion =
   require("./waitForRouteHandlerCompletion");
@@ -205,5 +206,30 @@ describe("test the update and delete of tasks", () => {
     saveRes = httpMocks.createResponse({ eventEmitter: EventEmitter });
     await waitForRouteHandlerCompletion(index, req, saveRes);
     expect(saveRes.statusCode).toBe(404);
+  });
+
+  it("33. User1 can list tasks in the recycle bin.", async () => {
+    const req = httpMocks.createRequest({
+      method: "GET",
+      query: { trashOnly: "true" },
+    });
+    req.user = { id: user1.id };
+    saveRes = httpMocks.createResponse({ eventEmitter: EventEmitter });
+    await waitForRouteHandlerCompletion(index, req, saveRes);
+    expect(saveRes.statusCode).toBe(200);
+    expect(saveRes._getJSONData().tasks).toHaveLength(1);
+    expect(saveRes._getJSONData().tasks[0].isTrash).toBe(true);
+  });
+
+  it("34. User1 can restore a trashed task.", async () => {
+    const req = httpMocks.createRequest({
+      method: "PATCH",
+      params: { id: saveTaskId.toString() },
+    });
+    req.user = { id: user1.id };
+    saveRes = httpMocks.createResponse({ eventEmitter: EventEmitter });
+    await waitForRouteHandlerCompletion(restoreTask, req, saveRes);
+    expect(saveRes.statusCode).toBe(200);
+    expect(saveRes._getJSONData().isTrash).toBe(false);
   });
 });
