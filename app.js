@@ -12,6 +12,7 @@ app.set("trust proxy", 1);
 global.users = [];
 global.tasks = [];
 
+const cors = require("cors");
 const timeRouter = require("./routes/timeRoutes");
 const userRouter = require("./routes/userRoutes");
 const taskRouter = require("./routes/taskRoutes");
@@ -28,6 +29,12 @@ app.use(
 );
 
 app.use(helmet());
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true,
+  }),
+);
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 app.use((req, res, next) => {
