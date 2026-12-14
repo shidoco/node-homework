@@ -10,7 +10,7 @@ const { StatusCodes } = require("http-status-codes");
 const cookieFlags = (req) => {
     return {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: true,
         sameSite: "none",
     };
 };
