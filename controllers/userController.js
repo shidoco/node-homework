@@ -195,16 +195,38 @@ async function show(req, res) {
     });
 
     if (!user) {
-        return res.status(404).json({ message: "User not found" });
+        return res.status(404).json({ error: "User not found" });
     }
 
     res.status(200).json(user);
+};
+
+async function deleteUser(req, res, next) {
+
+    const userId = req.user.id; 
+
+    try {
+        await prisma.$transaction(async (tx) => {
+            await tx.task.deleteMany({ where: { userId } });
+            await tx.user.delete({ where: { id: userId } });
+        });
+        res.clearCookie("jwt", cookieFlags(req));
+        return res.status(200).json({ message: "User deleted" });
+
+    } catch (err) {
+        if (err.code === "P2025") {
+            return res.status(404).json({ message: "User not found"});
+        }
+        return next(err);
+    };
+    
 };
 
 module.exports = {
     register,
     logon,
     logoff,
+    deleteUser,
     hashPassword,
     comparePassword,
     show,

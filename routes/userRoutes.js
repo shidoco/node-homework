@@ -13,4 +13,6 @@ router.post("/logoff", jwtMiddleware, userController.logoff);
 
 router.get("/:id", jwtMiddleware, userController.show);
 
+router.delete("/deleteuser", jwtMiddleware, userController.deleteUser);
+
 module.exports = router;
